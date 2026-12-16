@@ -1,0 +1,29 @@
+---
+import SectionHead from './SectionHead.astro';
+import { profile } from '../data/profile';
+---
+
+<section id="knowledge" class="section" aria-labelledby="knowledge-title">
+  <SectionHead id="knowledge" {...profile.sections.knowledge} />
+
+  <ul class="lines" role="list">
+    {profile.repertoire.map((entry) => (
+      <li class="line">
+        <h3>{entry.title}</h3>
+        <p>{entry.text}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .lines { display: grid; }
+  .line { padding-block: 1.5rem; border-top: 1px solid var(--line); }
+  .line p { max-width: 40ch; margin-top: 0.5rem; color: var(--ink-soft); }
+
+  @media (min-width: 48rem) {
+    /* Two columns, three squares each. */
+    .lines { grid-template-columns: 1fr 1fr; }
+    .line { padding-right: calc(var(--sq) * 0.5); }
+  }
+</style>

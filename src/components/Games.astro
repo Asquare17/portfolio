@@ -1,0 +1,75 @@
+---
+import SectionHead from './SectionHead.astro';
+import Mark from './Mark.astro';
+import GameMeta from './GameMeta.astro';
+import { profile, type Game } from '../data/profile';
+
+const games = profile.projects;
+const featured = games.find((game) => game.featured) ?? games[0];
+const rest = games.filter((game) => game !== featured);
+const number = (game: Game) => games.indexOf(game) + 1;
+---
+
+<section id="projects" class="section" aria-labelledby="projects-title">
+  <SectionHead id="projects" {...profile.sections.projects} />
+
+  <article class="feat">
+    <div class="feat__main">
+      <p class="label">Game {number(featured)}</p>
+      <h3 class="feat__title">{featured.title}</h3>
+      <dl class="feat__notes">
+        <div><dt class="label">The position</dt><dd>{featured.position}</dd></div>
+        <div><dt class="label">My plan</dt><dd>{featured.plan}</dd></div>
+      </dl>
+    </div>
+    <div class="feat__result">
+      <p class="label">Result</p>
+      {featured.result.stat && <p class="feat__stat">{featured.result.stat}</p>}
+      <p class="result">{featured.result.mark && <Mark mark={featured.result.mark} />}<span>{featured.result.text}</span></p>
+      <GameMeta game={featured} />
+    </div>
+  </article>
+
+  <ol class="games" role="list">
+    {rest.map((game) => (
+      <li class="game">
+        <p class="label">Game {number(game)}</p>
+        <div class="game__main">
+          <h3>{game.title}</h3>
+          <p>{`${game.position} ${game.plan}`}</p>
+        </div>
+        <div class="game__result">
+          <p class="result">{game.result.mark && <Mark mark={game.result.mark} />}<span>{game.result.stat && <b>{`${game.result.stat} `}</b>}{game.result.text}</span></p>
+          <GameMeta game={game} />
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .label { font-family: var(--mono); font-size: 0.8125rem; color: var(--gold-ink); }
+  .result { display: flex; align-items: baseline; gap: 0.25rem; }
+
+  /* The featured game: large, with the result set like a scoreline. */
+  .feat { display: grid; gap: 2rem; padding-block: 2rem; border-top: 1px solid var(--ink); }
+  .feat__title { margin-top: 0.5rem; font-size: clamp(2.5rem, calc(var(--sq) * 0.36), 4.25rem); line-height: 1; }
+  .feat__notes { display: grid; gap: 1.5rem; margin-top: 1.75rem; }
+  .feat__notes dd { max-width: 40ch; margin-top: 0.375rem; }
+  .feat__stat { margin-top: 0.25rem; font-family: var(--serif); font-size: clamp(4rem, calc(var(--sq) * 0.6), 6.75rem); line-height: 0.95; letter-spacing: -0.02em; }
+
+  /* The other games: rows of a table of contents, not cards. */
+  .games { display: grid; }
+  .game { display: grid; gap: 0.75rem; padding-block: 1.75rem; border-top: 1px solid var(--line); }
+  .game:last-child { border-bottom: 1px solid var(--line); }
+  .game__main p { max-width: 46ch; margin-top: 0.5rem; color: var(--ink-soft); }
+
+  @media (min-width: 48rem) {
+    .feat { grid-template-columns: 4fr 2fr; gap: 0; padding-block: calc(var(--sq) * 0.25); }
+    .feat__notes { grid-template-columns: 1fr 1fr; gap: 0; }
+    .feat__notes > div { padding-right: 1.5rem; }
+    /* One square for the number, three for the game, two for the result. */
+    .game { grid-template-columns: 1fr 3fr 2fr; gap: 0; }
+    .game__main { padding-right: 1.5rem; }
+  }
+</style>

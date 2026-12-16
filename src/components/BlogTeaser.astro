@@ -1,0 +1,20 @@
+---
+import SectionHead from './SectionHead.astro';
+import PostList from './PostList.astro';
+import { profile } from '../data/profile';
+import { getPosts } from '../lib/posts';
+
+const posts = (await getPosts()).slice(0, 3);
+---
+
+<section id="blog" class="section" aria-labelledby="blog-title">
+  <SectionHead id="blog" {...profile.sections.blog} />
+  {posts.length > 0 ? <PostList posts={posts} level={3} /> : <p class="empty">{profile.blog.empty}</p>}
+  <p class="more"><a href="/blog/">All posts</a><a href="/rss.xml">RSS</a></p>
+</section>
+
+<style>
+  .empty { font-family: var(--serif); font-size: clamp(1.75rem, calc(var(--sq) * 0.2), 2.25rem); line-height: 1.15; color: var(--ink-soft); }
+  .more { display: flex; gap: 1.75rem; font-family: var(--mono); font-size: 0.8125rem; }
+  .more a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+</style>

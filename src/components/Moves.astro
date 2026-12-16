@@ -1,0 +1,70 @@
+---
+import SectionHead from './SectionHead.astro';
+import Mark from './Mark.astro';
+import { profile } from '../data/profile';
+---
+
+<section id="experience" class="section" aria-labelledby="experience-title">
+  <SectionHead id="experience" {...profile.sections.experience} />
+
+  <ol class="moves" role="list">
+    {profile.experience.map((move) => (
+      <li class="move" data-reveal>
+        <div class="move__side">
+          <p class="move__no">
+            <span class="sr-only">{move.notation}</span>
+            <span class="typed" aria-hidden="true">{[...move.notation].map((char, i) => <span style={`--i:${i}`}>{char === ' ' ? '\u00a0' : char}</span>)}</span>
+          </p>
+          <p class="move__when">{move.period}</p>
+        </div>
+        <div class="move__main">
+          <h3>{move.role}</h3>
+          <p class="move__co">{move.note ? `${move.company} (${move.note})` : move.company}</p>
+          <ul class="notes" role="list">
+            {move.highlights.map((item) => (
+              <li class="note">
+                <span class="note__mark">{item.mark ? <Mark mark={item.mark} /> : <span aria-hidden="true">·</span>}</span>
+                <span>{item.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <footer class="key">
+    <p><b>!</b> good move</p>
+    <p><b>!!</b> brilliant move</p>
+    <p class="key__edu">{profile.education}</p>
+  </footer>
+</section>
+
+<style>
+  .moves { display: grid; }
+  .move { display: grid; gap: 1rem; padding-block: 2rem; border-top: 1px solid var(--line); }
+  .move:last-child { border-bottom: 1px solid var(--line); }
+  .move__no { font-family: var(--mono); font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+  .move__when { margin-top: 0.25rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--ink-soft); }
+  .move__co { margin-top: 0.375rem; color: var(--ink-soft); }
+  .notes { display: grid; gap: 0.625rem; margin-top: 1.25rem; }
+  /* The annotation mark sits in the margin, where a bullet would be. */
+  .note { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); align-items: baseline; }
+  .note__mark { font-family: var(--mono); color: var(--gold-ink); }
+
+  .key { display: flex; flex-wrap: wrap; gap: 0.375rem 1.75rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--ink-soft); }
+  .key b { color: var(--red-ink); }
+  .key__edu { flex-basis: 100%; margin-top: 0.75rem; }
+
+  @media (min-width: 48rem) {
+    /* Notation takes two squares, the annotation takes four. */
+    .move { grid-template-columns: 2fr 4fr; gap: 0; padding-block: calc(var(--sq) * 0.25); }
+  }
+
+  /* The notation types in, one character at a time. CSS only. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .typed > span { opacity: 0; }
+    :global(.js) .move.is-in .typed > span { animation: move-type 1ms linear calc(var(--i) * 60ms + 250ms) forwards; }
+  }
+  @keyframes move-type { to { opacity: 1; } }
+</style>

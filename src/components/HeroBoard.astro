@@ -1,0 +1,157 @@
+---
+import Knight from './Knight.astro';
+import { profile } from '../data/profile';
+
+// The route the knight draws on load. Keep it to four squares (three hops):
+// the keyframes below are timed for exactly that.
+const route = ['g1', 'f3', 'e5', 'c4'];
+
+const toXY = (square: string) => ({ x: square.charCodeAt(0) - 97, y: 8 - Number(square[1]) });
+const stops = route.map(toXY);
+
+// Each hop is drawn as an L: the long leg first, then the short one.
+const points = [stops[0]];
+for (let i = 1; i < stops.length; i++) {
+  const from = stops[i - 1];
+  const to = stops[i];
+  points.push(Math.abs(to.y - from.y) === 2 ? { x: from.x, y: to.y } : { x: to.x, y: from.y }, to);
+}
+
+const UNIT = 0.2; // seconds per square travelled
+const DELAY = 0.5;
+let travelled = 0;
+const legs = points.slice(1).map((to, i) => {
+  const from = points[i];
+  const length = Math.abs(to.x - from.x) + Math.abs(to.y - from.y);
+  const delay = (DELAY + travelled * UNIT).toFixed(2);
+  const duration = (length * UNIT).toFixed(2);
+  travelled += length;
+  return {
+    x1: from.x + 0.5,
+    y1: from.y + 0.5,
+    x2: to.x + 0.5,
+    y2: to.y + 0.5,
+    axis: to.x !== from.x ? 'x' : 'y',
+    style: `transform-origin:${from.x + 0.5}px ${from.y + 0.5}px;--delay:${delay}s;--dur:${duration}s`,
+  };
+});
+
+let darkSquares = '';
+for (let y = 0; y < 8; y++) {
+  for (let x = 0; x < 8; x++) {
+    if ((x + y) % 2 === 1) darkSquares += `M${x} ${y}h1v1h-1z`;
+  }
+}
+
+const start = stops[0];
+const end = stops[stops.length - 1];
+const { photo } = profile;
+// With the photo on the board its nine squares are occupied, so the knight cannot land there.
+const blocked = photo.show ? ['a8', 'b8', 'c8', 'a7', 'b7', 'c7', 'a6', 'b6', 'c6'] : [];
+const vars = [
+  ...points.map((point, i) => `--x${i}:${point.x};--y${i}:${point.y}`),
+  `--x:${end.x};--y:${end.y};--fx:${end.x};--fy:${end.y}`,
+].join(';');
+---
+
+<knight-board class="kb" style={vars} data-x={end.x} data-y={end.y} data-blocked={blocked.join(',')}>
+  <div class="kb__board">
+    <svg class="kb__svg" viewBox="0 0 8 8" aria-hidden="true">
+      <path class="kb__dark" d={darkSquares}></path>
+      <g class="kb__route">
+        {legs.map((leg) => (
+          <line class="kb__leg" data-axis={leg.axis} x1={leg.x1} y1={leg.y1} x2={leg.x2} y2={leg.y2} style={leg.style}></line>
+        ))}
+        <circle class="kb__start" cx={start.x + 0.5} cy={start.y + 0.5} r="0.09"></circle>
+      </g>
+    </svg>
+    <span class="kb__hl kb__hl--from" aria-hidden="true"></span>
+    <span class="kb__hl kb__hl--to" aria-hidden="true"></span>
+    {photo.show && <img class="kb__photo" src={photo.src} alt={photo.alt} width="480" height="480" decoding="async" />}
+    <button class="kb__knight" type="button" data-knight aria-label="Move the knight to a random legal square">
+      <Knight />
+    </button>
+  </div>
+  <p class="kb__caption"><span>Red to move</span><output data-move>{`N${route[route.length - 1]}`}</output></p>
+</knight-board>
+
+<style>
+  .kb { display: block; }
+  .kb__board { position: relative; aspect-ratio: 1; border: 1px solid var(--ink); }
+  .kb__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .kb__dark { fill: var(--square); }
+  .kb__leg { stroke: var(--red); stroke-width: 0.07; stroke-linecap: square; }
+  .kb__start { fill: var(--red); }
+
+  .kb__hl, .kb__knight { position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; }
+  .kb__hl { background: var(--gold); opacity: 0; pointer-events: none; }
+  .kb__hl--from { transform: translate(calc(var(--fx) * 100%), calc(var(--fy) * 100%)); }
+  .kb__hl--to { transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%)); }
+  .kb.is-live .kb__hl { opacity: 0.3; }
+  .kb.is-live .kb__route { opacity: 0.25; }
+
+  .kb__knight { display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--red); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%)); }
+  .kb__knight::after { content: ''; position: absolute; inset: -0.5rem; }
+  .kb__knight :global(svg) { width: 80%; height: 80%; }
+  .kb__knight:hover { color: var(--red-deep); }
+
+  .kb__photo { position: absolute; top: 0; left: 0; width: 37.5%; height: 37.5%; object-fit: cover; border: 1px solid var(--red); }
+  .kb__caption { display: flex; justify-content: space-between; margin-top: 0.625rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--ink-soft); }
+
+  /* The route is drawn by scaling each leg from its start, so only transforms animate. */
+  @media (prefers-reduced-motion: no-preference) {
+    .kb__leg { animation: kb-draw-x var(--dur) linear var(--delay) backwards; }
+    .kb__leg[data-axis='y'] { animation-name: kb-draw-y; }
+    .kb__start { animation: kb-appear 0.3s linear 0.2s backwards; }
+    .kb__knight { animation: kb-route 1.8s linear 0.5s backwards; transition: transform 0.45s var(--ease); }
+    .kb.is-live .kb__knight { animation: none; }
+    .kb__hl, .kb__route { transition: opacity 0.3s linear; }
+  }
+  @keyframes kb-draw-x { from { transform: scaleX(0); } }
+  @keyframes kb-draw-y { from { transform: scaleY(0); } }
+  @keyframes kb-appear { from { opacity: 0; } }
+  @keyframes kb-route {
+    0% { transform: translate(calc(var(--x0) * 100%), calc(var(--y0) * 100%)); }
+    22.22% { transform: translate(calc(var(--x1) * 100%), calc(var(--y1) * 100%)); }
+    33.33% { transform: translate(calc(var(--x2) * 100%), calc(var(--y2) * 100%)); }
+    55.55% { transform: translate(calc(var(--x3) * 100%), calc(var(--y3) * 100%)); }
+    66.66% { transform: translate(calc(var(--x4) * 100%), calc(var(--y4) * 100%)); }
+    88.88% { transform: translate(calc(var(--x5) * 100%), calc(var(--y5) * 100%)); }
+    100% { transform: translate(calc(var(--x6) * 100%), calc(var(--y6) * 100%)); }
+  }
+</style>
+
+<script>
+  const JUMPS = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
+
+  class KnightBoard extends HTMLElement {
+    connectedCallback() {
+      const knight = this.querySelector('[data-knight]');
+      const output = this.querySelector('[data-move]');
+      if (!knight) return;
+
+      const blocked = new Set((this.dataset.blocked ?? '').split(',').filter(Boolean));
+      const name = (x: number, y: number) => 'abcdefgh'[x] + (8 - y);
+      let x = Number(this.dataset.x);
+      let y = Number(this.dataset.y);
+
+      knight.addEventListener('click', () => {
+        const legal = JUMPS.map(([dx, dy]) => [x + dx, y + dy]).filter(
+          ([nx, ny]) => nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && !blocked.has(name(nx, ny)),
+        );
+        if (legal.length === 0) return;
+        const [nx, ny] = legal[Math.floor(Math.random() * legal.length)];
+
+        this.classList.add('is-live');
+        this.style.setProperty('--fx', String(x));
+        this.style.setProperty('--fy', String(y));
+        x = nx;
+        y = ny;
+        this.style.setProperty('--x', String(x));
+        this.style.setProperty('--y', String(y));
+        if (output) output.textContent = `N${name(x, y)}`;
+      });
+    }
+  }
+  customElements.define('knight-board', KnightBoard);
+</script>

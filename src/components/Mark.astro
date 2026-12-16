@@ -1,0 +1,18 @@
+---
+import { profile, type Mark } from '../data/profile';
+
+interface Props {
+  mark: Mark;
+}
+const { mark } = Astro.props;
+const meaning = profile.marks[mark];
+const spoken = mark === '!!' ? 'Double exclamation mark' : 'Exclamation mark';
+---
+
+<button class="mark" type="button" aria-label={`${spoken}. ${meaning}`}>{mark}<span class="tip" aria-hidden="true">{`${mark} ${meaning}`}</span></button>
+
+<style>
+  .mark { position: relative; display: inline-grid; place-items: center; min-width: 1.5rem; min-height: 1.5rem; padding: 0; border: 0; background: none; font-family: var(--mono); font-size: 0.9375rem; font-weight: 600; line-height: 1; color: var(--red-ink); cursor: help; }
+  .tip { position: absolute; bottom: calc(100% + 0.375rem); left: 0; z-index: 3; width: max-content; max-width: 15rem; padding: 0.5rem 0.625rem; background: var(--ink); color: var(--bg); font-family: var(--sans); font-size: 0.8125rem; font-weight: 400; line-height: 1.4; text-align: left; opacity: 0; visibility: hidden; pointer-events: none; }
+  .mark:hover .tip, .mark:focus .tip { opacity: 1; visibility: visible; }
+</style>

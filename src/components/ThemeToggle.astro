@@ -1,0 +1,44 @@
+<theme-toggle>
+  <button class="tt" type="button" aria-label="Night board theme" aria-pressed="false">
+    <svg viewBox="0 0 2 2" aria-hidden="true"><path d="M0 0h1v1H0zM1 1h1v1H1z"></path></svg>
+  </button>
+</theme-toggle>
+
+<style>
+  theme-toggle { display: inline-flex; }
+  :global(html:not(.js)) theme-toggle { display: none; }
+  .tt { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
+  .tt svg { width: 1.25rem; height: 1.25rem; fill: var(--ink); outline: 1px solid var(--ink); }
+  .tt:hover svg { fill: var(--red-ink); outline-color: var(--red-ink); }
+  .tt[aria-pressed='true'] svg { transform: rotate(90deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .tt svg { transition: transform 0.4s var(--ease); }
+  }
+</style>
+
+<script>
+  class ThemeToggle extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button');
+      if (!button) return;
+      const root = document.documentElement;
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const current = () => root.dataset.theme ?? (system.matches ? 'dark' : 'light');
+      const sync = () => button.setAttribute('aria-pressed', String(current() === 'dark'));
+
+      sync();
+      system.addEventListener('change', sync);
+      button.addEventListener('click', () => {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {
+          // Storage can be blocked. The toggle still works for this visit.
+        }
+        sync();
+      });
+    }
+  }
+  customElements.define('theme-toggle', ThemeToggle);
+</script>

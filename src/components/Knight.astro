@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { KNIGHT_PATH } from '../lib/knight';
+
+type Props = HTMLAttributes<'svg'>;
+const { class: className, ...rest } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 100 100" fill="currentColor" aria-hidden="true" focusable="false" {...rest}>
+  <path fill-rule="evenodd" d={KNIGHT_PATH}></path>
+</svg>

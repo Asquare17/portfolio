@@ -1,0 +1,43 @@
+---
+import HeroBoard from './HeroBoard.astro';
+import { profile } from '../data/profile';
+
+const meta = profile.sections.hero;
+---
+
+<section class="section hero" aria-labelledby="hero-title">
+  <div class="hero__text">
+    <p class="eyebrow"><b>{meta.no}</b> {meta.label}</p>
+    <h1 id="hero-title"><span>{profile.firstName}</span> <span>{profile.lastName}</span></h1>
+    <p class="hero__role">{profile.headline}</p>
+    <p class="hero__lede">{profile.oneLiner}</p>
+    <p class="hero__place">{profile.location} · {profile.availability}</p>
+    <div class="hero__cta">
+      <a class="btn btn--solid" href="#contact">Your move</a>
+      {profile.cv.show && <a class="btn" href={profile.cv.href} download>{profile.cv.label}</a>}
+    </div>
+  </div>
+  <div class="hero__board"><HeroBoard /></div>
+</section>
+
+<style>
+  .hero { align-items: end; padding-top: calc(var(--sq) * 0.75); }
+  h1 { margin-top: 0.75rem; font-size: calc(var(--sq) * 1.35); line-height: 0.9; letter-spacing: -0.02em; }
+  h1 span { display: block; }
+  .hero__role { margin-top: 1.5rem; font-weight: 600; }
+  .hero__lede { max-width: 32ch; margin-top: 0.5rem; font-size: 1.25rem; line-height: 1.45; }
+  .hero__place { margin-top: 1.25rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--ink-soft); }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  /* Phone: the board starts one square in and runs to the right gutter. */
+  .hero__board { grid-column: 2 / -1; padding-left: 0; }
+
+  @media (min-width: 48rem) {
+    h1 { font-size: calc(var(--sq) * 1.05); }
+    .hero__board { grid-column: 4 / 8; }
+  }
+  @media (min-width: 60rem) {
+    h1 { font-size: calc(var(--sq) * 0.8); }
+    .hero__text { grid-column: 2 / 6; }
+    .hero__board { grid-column: 6 / 9; padding-right: var(--gutter); }
+  }
+</style>

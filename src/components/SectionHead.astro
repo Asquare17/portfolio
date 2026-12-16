@@ -1,0 +1,14 @@
+---
+interface Props {
+  id: string;
+  no: string;
+  label: string;
+  heading: string;
+}
+const { id, no, label, heading } = Astro.props;
+---
+
+<header class="shead">
+  <p class="eyebrow"><b>{no}</b> {label}</p>
+  <h2 id={`${id}-title`}>{heading}</h2>
+</header>

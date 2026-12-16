@@ -1,0 +1,32 @@
+---
+import type { Game } from '../data/profile';
+
+interface Props {
+  game: Game;
+}
+const { game } = Astro.props;
+const links = game.links.filter((link) => link.show && link.href);
+---
+
+<div class="meta">
+  {game.stack.length > 0 && (
+    <ul class="meta__stack" role="list" aria-label="Stack">
+      {game.stack.map((tool) => <li>{tool}</li>)}
+    </ul>
+  )}
+  {links.length > 0 && (
+    <p class="meta__links">
+      {links.map((link) => <a href={link.href} rel="noopener">{link.label}</a>)}
+    </p>
+  )}
+  {game.note && <p class="meta__note">{game.note}</p>}
+</div>
+
+<style>
+  .meta { display: grid; gap: 0.5rem; margin-top: 1rem; font-family: var(--mono); font-size: 0.8125rem; }
+  .meta__stack { display: flex; flex-wrap: wrap; color: var(--ink-soft); }
+  .meta__stack li + li::before { content: '/'; margin-inline: 0.5em; color: var(--gold-ink); }
+  .meta__links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  .meta__links a { display: inline-flex; align-items: center; min-height: 2rem; }
+  .meta__note { color: var(--ink-soft); }
+</style>

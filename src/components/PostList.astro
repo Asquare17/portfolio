@@ -1,0 +1,41 @@
+---
+import { formatDate, readingTime, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  level?: 2 | 3;
+}
+const { posts, level = 3 } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+<ol class="posts" role="list">
+  {posts.map((post) => (
+    <li class="post">
+      <p class="post__meta">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        <span>{readingTime(post.body)}</span>
+        {post.data.draft && <span class="post__draft">Draft</span>}
+      </p>
+      <Heading><a href={`/blog/${post.id}/`}>{post.data.title}</a></Heading>
+      <p class="post__desc">{post.data.description}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .posts { display: grid; }
+  .post { display: grid; gap: 0.5rem; padding-block: 1.5rem; border-top: 1px solid var(--line); }
+  .post:last-child { border-bottom: 1px solid var(--line); }
+  .post__meta { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--ink-soft); }
+  .post__draft { color: var(--red-ink); }
+  .post :global(h2), .post :global(h3) { font-size: clamp(1.75rem, calc(var(--sq) * 0.22), 2.5rem); line-height: 1.05; }
+  .post a { text-decoration: none; }
+  .post a:hover { text-decoration: underline; text-decoration-color: var(--red); }
+  .post__desc { max-width: 60ch; color: var(--ink-soft); }
+
+  @media (min-width: 48rem) {
+    .post { grid-template-columns: 2fr 4fr; column-gap: 0; }
+    .post__meta { grid-row: 1 / 3; flex-direction: column; }
+  }
+</style>

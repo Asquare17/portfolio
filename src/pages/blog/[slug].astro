@@ -1,0 +1,82 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { profile } from '../../data/profile';
+import { formatDate, getPosts, readingTime, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const meta = profile.sections.blog;
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  image={`/og/${post.id}.png`}
+  noindex={post.data.draft}
+  article={{ published: post.data.pubDate, tags: post.data.tags }}
+>
+  <article class="section">
+    <header class="shead">
+      <p class="eyebrow"><a href="/blog/">{meta.label}</a></p>
+      <h1 class="page-title">{post.data.title}</h1>
+      <p class="byline">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        <span>{readingTime(post.body)}</span>
+        {post.data.draft && <span class="draft">Draft</span>}
+      </p>
+    </header>
+
+    <div class="prose"><Content /></div>
+
+    <footer class="end">
+      {post.data.tags.length > 0 && (
+        <ul class="tags" role="list" aria-label="Tags">
+          {post.data.tags.map((tag) => <li>{tag}</li>)}
+        </ul>
+      )}
+      <p><a href="/blog/">All posts</a></p>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .byline { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--ink-soft); }
+  .draft { color: var(--red-ink); }
+  .end { display: grid; gap: 0.75rem; font-family: var(--mono); font-size: 0.8125rem; }
+  .tags { display: flex; flex-wrap: wrap; color: var(--ink-soft); }
+  .tags li + li::before { content: '/'; margin-inline: 0.5em; color: var(--gold-ink); }
+</style>
+
+<style is:global>
+  .prose { max-width: 42rem; font-size: 1.125rem; line-height: 1.7; }
+  .prose > * + * { margin-top: 1.25em; }
+  .prose h2 { margin-top: 2em; font-size: 2.25rem; }
+  .prose h3 { margin-top: 1.75em; font-size: 1.625rem; }
+  .prose ul, .prose ol { padding-left: 1.25em; }
+  .prose ul { list-style: square; }
+  .prose li + li { margin-top: 0.4em; }
+  .prose li::marker { color: var(--gold-ink); }
+  .prose blockquote { padding-left: 1.25rem; border-left: 1px solid var(--gold); font-family: var(--serif); font-size: 1.5rem; line-height: 1.25; }
+  .prose :not(pre) > code { padding: 0.1em 0.35em; background: var(--square); font-family: var(--mono); font-size: 0.875em; }
+  .prose pre { padding: 1.125rem 1.25rem; border: 1px solid var(--line); overflow-x: auto; font-family: var(--mono); font-size: 0.875rem; line-height: 1.65; tab-size: 2; }
+  .prose pre code { font-family: inherit; }
+  .prose img { height: auto; }
+  .prose hr { height: 1px; border: 0; background: var(--line); }
+
+  /* Shiki: switch code blocks to the dark theme with the night board. */
+  html[data-theme='dark'] .astro-code,
+  html[data-theme='dark'] .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme='light']) .astro-code,
+    html:not([data-theme='light']) .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
+  }
+</style>

@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { profile } from '../../data/profile';
+import { getPosts } from '../../lib/posts';
+
+const posts = await getPosts();
+const meta = profile.sections.blog;
+---
+
+<Base title={meta.heading} description={`${meta.label}. Writing by ${profile.name}.`}>
+  <section class="section" aria-labelledby="blog-title">
+    <header class="shead">
+      <p class="eyebrow"><b>{meta.no}</b> {meta.label}</p>
+      <h1 id="blog-title" class="page-title">{meta.heading}</h1>
+    </header>
+    {posts.length > 0 ? <PostList posts={posts} level={2} /> : <p class="empty">{profile.blog.empty}</p>}
+    <p class="feed"><a href="/rss.xml">RSS feed</a></p>
+  </section>
+</Base>
+
+<style>
+  .empty { font-family: var(--serif); font-size: clamp(1.75rem, calc(var(--sq) * 0.2), 2.25rem); line-height: 1.15; color: var(--ink-soft); }
+  .feed { font-family: var(--mono); font-size: 0.8125rem; }
+  .feed a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+</style>

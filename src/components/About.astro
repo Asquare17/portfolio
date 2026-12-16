@@ -1,0 +1,54 @@
+---
+import SectionHead from './SectionHead.astro';
+import Mark from './Mark.astro';
+import { profile } from '../data/profile';
+
+const { about } = profile;
+---
+
+<section id="about" class="section" aria-labelledby="about-title">
+  <SectionHead id="about" {...profile.sections.about} />
+
+  <div class="body">
+    <p class="lead">{about.lead}</p>
+    {about.paragraphs.map((text) => <p>{text}</p>)}
+  </div>
+
+  <div class="think">
+    <h3>{about.thinking.label}</h3>
+    <p>{about.thinking.text}</p>
+  </div>
+
+  <dl class="stats">
+    {about.stats.map((stat) => (
+      <div class="stat">
+        <dt>{stat.mark && <Mark mark={stat.mark} />}<span>{stat.label}</span></dt>
+        <dd>{stat.value}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  .lead { font-family: var(--serif); font-size: clamp(1.75rem, calc(var(--sq) * 0.2), 2.25rem); line-height: 1.15; letter-spacing: -0.01em; }
+  .body p + p { max-width: 56ch; margin-top: 1.125rem; }
+
+  .think { align-self: start; padding-top: 1rem; border-top: 1px solid var(--gold); }
+  .think h3 { font-family: var(--mono); font-size: 0.8125rem; letter-spacing: 0; color: var(--gold-ink); }
+  .think p { margin-top: 0.75rem; font-family: var(--serif); font-size: 1.5rem; line-height: 1.2; }
+
+  .stats { display: grid; }
+  .stat { display: flex; flex-direction: column-reverse; gap: 0.25rem; padding-block: 1.25rem; border-top: 1px solid var(--line); }
+  .stat dd { font-family: var(--serif); font-size: clamp(3.25rem, calc(var(--sq) * 0.5), 5.5rem); line-height: 1; letter-spacing: -0.02em; }
+  .stat dt { display: flex; align-items: baseline; gap: 0.25rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--ink-soft); }
+
+  @media (min-width: 48rem) {
+    /* Three cells, each exactly two board squares wide. */
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stat { padding-right: 1.5rem; }
+  }
+  @media (min-width: 60rem) {
+    .body { grid-column: 2 / 6; padding-right: calc(var(--sq) * 0.5); }
+    .think { grid-column: 6 / 8; }
+  }
+</style>

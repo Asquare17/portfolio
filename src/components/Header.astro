@@ -1,0 +1,38 @@
+---
+import Knight from './Knight.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { profile } from '../data/profile';
+
+const home = Astro.url.pathname === '/' ? '' : '/';
+---
+
+<header class="top">
+  <a class="top__home" href="/">
+    <Knight class="top__mark" />
+    <span class="top__name">{profile.name}</span>
+  </a>
+  <nav class="top__nav" aria-label="Main">
+    <a href={`${home}#experience`}>Work</a>
+    <a href="/blog/">Blog</a>
+    <a href={`${home}#contact`}>Contact</a>
+  </nav>
+  <ThemeToggle />
+</header>
+
+<style>
+  .top { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem var(--gutter); font-family: var(--mono); font-size: 0.8125rem; }
+  .top a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  .top a:hover { text-decoration: underline; text-decoration-color: var(--red); }
+  .top__home { gap: 0.625rem; margin-right: auto; }
+  .top__mark { flex: none; width: 1.5rem; height: 1.5rem; color: var(--red); }
+  .top__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .top__nav { display: flex; }
+  .top__nav a { padding-inline: 0.625rem; }
+
+  @media (min-width: 40rem) {
+    .top__name { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  }
+  @media (min-width: 48rem) {
+    .top { padding: 1rem var(--sq); }
+  }
+</style>

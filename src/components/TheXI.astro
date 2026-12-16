@@ -1,0 +1,157 @@
+---
+import SectionHead from './SectionHead.astro';
+import { profile } from '../data/profile';
+
+const { xi } = profile;
+const last = xi.lines.length - 1;
+
+// Lines run left to right across the pitch. Players spread top to bottom.
+const lines = xi.lines.map((line, lineIndex) => {
+  const count = line.players.length;
+  const baseX = last > 0 ? 8 + (lineIndex * 70) / last : 50;
+  return {
+    ...line,
+    x: baseX,
+    players: line.players.map((player, i) => {
+      const middle = count > 1 && count % 2 === 1 && i === (count - 1) / 2;
+      const wide = count > 2 && (i === 0 || i === count - 1);
+      let x = baseX;
+      if (lineIndex === 1 && wide) x += 4; // full-backs push up
+      if (lineIndex > 1 && lineIndex < last && middle) x -= 5; // the holding midfielder sits
+      if (lineIndex === last && last > 0 && middle) x += 5; // the striker leads the line
+      const y = 50 + (((i + 0.5) / count) * 100 - 50) * 0.86;
+      return { ...player, x, y };
+    }),
+  };
+});
+---
+
+<section id="skills" class="section" aria-labelledby="skills-title">
+  <SectionHead id="skills" {...profile.sections.skills} />
+
+  <!-- Tablet and up: the pitch. -->
+  <the-xi class="stage">
+    <p class="stage__hint">{xi.hint}</p>
+    <div class="pitch">
+      <svg class="pitch__lines" viewBox="0 0 105 68" aria-hidden="true">
+        <path d="M0 0H105V68H0ZM52.5 0V68M0 13.84H16.5V54.16H0M0 24.84H5.5V43.16H0M105 13.84H88.5V54.16H105M105 24.84H99.5V43.16H105M16.5 26.69A9.15 9.15 0 0 1 16.5 41.31M88.5 26.69A9.15 9.15 0 0 0 88.5 41.31M1 0A1 1 0 0 1 0 1M104 0A1 1 0 0 0 105 1M0 67A1 1 0 0 1 1 68M105 67A1 1 0 0 0 104 68"></path>
+        <circle cx="52.5" cy="34" r="9.15"></circle>
+        <circle class="spot" cx="52.5" cy="34" r="0.5"></circle>
+        <circle class="spot" cx="11" cy="34" r="0.5"></circle>
+        <circle class="spot" cx="94" cy="34" r="0.5"></circle>
+      </svg>
+
+      {lines.map((line) => <span class="pitch__tag" style={`--px:${line.x.toFixed(1)}%`} aria-hidden="true">{line.name}</span>)}
+
+      {lines.map((line) => line.players.map((player) => (
+        <div class="player" style={`--px:${player.x.toFixed(1)}%;--py:${player.y.toFixed(1)}%`} data-default={player.captain ? '' : undefined}>
+          <button class="player__btn" type="button" aria-expanded="false" aria-controls={`xi-${player.number}`}>
+            <span class="no">{player.number}</span>
+            <span class="player__role">{player.captain ? `${player.role} (c)` : player.role}</span>
+          </button>
+          <div class="sheet" id={`xi-${player.number}`}>
+            <p class="sheet__who"><b>{`${player.number} ${player.role}.`}</b>{` ${line.name}: ${line.job.toLowerCase()}.`}</p>
+            <p class="sheet__tools">{player.tools.join(', ')}</p>
+          </div>
+        </div>
+      )))}
+    </div>
+  </the-xi>
+
+  <!-- Phone: the same squad as a stacked list, grouped by line. -->
+  <div class="squad">
+    {xi.lines.map((line) => (
+      <div class="squad__line">
+        <h3>{line.name}</h3>
+        <p class="squad__job">{line.job}</p>
+        <ul role="list">
+          {line.players.map((player) => (
+            <li>
+              <span class="no">{player.number}</span>
+              <span>
+                <b>{player.captain ? `${player.role} (c)` : player.role}</b>
+                <span class="squad__tools">{player.tools.join(', ')}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .no { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--ink); border-radius: 50%; background: var(--bg); font-family: var(--mono); font-size: 0.8125rem; font-weight: 600; line-height: 1; }
+
+  .squad { display: grid; gap: 2rem; }
+  .squad__line { padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .squad__job { font-family: var(--mono); font-size: 0.8125rem; color: var(--ink-soft); }
+  .squad__line ul { display: grid; gap: 1rem; margin-top: 1.25rem; }
+  .squad__line li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.875rem; }
+  .squad__line b { display: block; }
+  .squad__tools { color: var(--ink-soft); }
+
+  .stage { display: none; }
+
+  @media (min-width: 48rem) {
+    .squad { display: none; }
+    .stage { display: block; }
+    .stage__hint { font-family: var(--mono); font-size: 0.8125rem; color: var(--ink-soft); }
+
+    .pitch { position: relative; aspect-ratio: 105 / 68; margin: 3.25rem 0 8rem; }
+    .pitch__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.4; }
+    .pitch__lines * { vector-effect: non-scaling-stroke; }
+    .pitch__lines .spot { fill: var(--ink); stroke: none; }
+    .pitch__tag { position: absolute; bottom: calc(100% + 0.625rem); left: var(--px); transform: translateX(-50%); font-family: var(--mono); font-size: 0.8125rem; color: var(--ink-soft); white-space: nowrap; }
+
+    /* The player has no box of its own, so its sheet can sit under the whole pitch. */
+    .player { display: contents; }
+    .player__btn { position: absolute; top: var(--py); left: var(--px); display: grid; justify-items: center; gap: 0.375rem; width: 7.5rem; margin: -1.125rem 0 0 -3.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
+    .player__role { font-size: 0.8125rem; font-weight: 600; line-height: 1.2; text-align: center; }
+    .player__btn:hover .no { border-color: var(--red-deep); }
+
+    .sheet { position: absolute; top: calc(100% + 1.5rem); right: 0; left: 0; opacity: 0; visibility: hidden; }
+    .sheet__who { font-family: var(--mono); font-size: 0.8125rem; color: var(--ink-soft); }
+    .sheet__who b { color: var(--red-ink); }
+    .sheet__tools { margin-top: 0.375rem; font-family: var(--serif); font-size: clamp(1.75rem, calc(var(--sq) * 0.2), 2.25rem); line-height: 1.1; }
+
+    /* With JavaScript the picked player stays picked. Without it, hover and focus still work. */
+    .player.is-active .sheet,
+    .stage:not([data-js]) .player:hover .sheet,
+    .stage:not([data-js]) .player:focus-within .sheet { opacity: 1; visibility: visible; }
+    .player.is-active .no,
+    .stage:not([data-js]) .player:hover .no,
+    .stage:not([data-js]) .player:focus-within .no { border-color: var(--red-deep); background: var(--red-deep); color: var(--ivory); }
+  }
+</style>
+
+<script>
+  class TheXI extends HTMLElement {
+    connectedCallback() {
+      this.dataset.js = '';
+      const players = [...this.querySelectorAll<HTMLElement>('.player')];
+
+      const pick = (chosen: HTMLElement) => {
+        for (const player of players) {
+          const active = player === chosen;
+          player.classList.toggle('is-active', active);
+          player.querySelector('button')?.setAttribute('aria-expanded', String(active));
+        }
+      };
+
+      for (const player of players) {
+        const button = player.querySelector('button');
+        button?.addEventListener('pointerenter', (event) => {
+          if (event.pointerType === 'mouse') pick(player);
+        });
+        button?.addEventListener('focus', () => pick(player));
+        button?.addEventListener('click', () => pick(player));
+      }
+
+      // Start with the captain on the sheet.
+      const first = this.querySelector<HTMLElement>('.player[data-default]') ?? players[players.length - 1];
+      if (first) pick(first);
+    }
+  }
+  customElements.define('the-xi', TheXI);
+</script>

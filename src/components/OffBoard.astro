@@ -1,0 +1,56 @@
+---
+import SectionHead from './SectionHead.astro';
+import { profile } from '../data/profile';
+
+const { items, chessProfile } = profile.offBoard;
+---
+
+<section id="off-the-board" class="section" aria-labelledby="off-title">
+  <SectionHead id="off" {...profile.sections.offBoard} />
+
+  <dl class="list">
+    {items.map((item) => (
+      <div class="row">
+        <dt>{item.term}</dt>
+        <dd>{item.text}</dd>
+      </div>
+    ))}
+  </dl>
+
+  {chessProfile.show && chessProfile.url && (
+    <p class="chess">
+      <a href={chessProfile.url} rel="me noopener">{`${chessProfile.username} on ${chessProfile.platform}`}</a>
+      {chessProfile.rating && <span>{` Rated ${chessProfile.rating}.`}</span>}
+    </p>
+  )}
+
+  <!-- A centre circle in the red. Colours and a simple pitch drawing only. -->
+  <svg class="art" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="46"></circle>
+    <path d="M50 0V100"></path>
+    <circle class="art__spot" cx="50" cy="50" r="2.5"></circle>
+  </svg>
+</section>
+
+<style>
+  .list { display: grid; }
+  .row { display: grid; gap: 0.375rem; padding-block: 1.5rem; border-top: 1px solid var(--line); }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  dt { font-family: var(--mono); font-size: 0.8125rem; color: var(--gold-ink); }
+  dd { max-width: 36ch; font-family: var(--serif); font-size: clamp(1.5rem, calc(var(--sq) * 0.17), 1.875rem); line-height: 1.2; }
+  .chess { font-family: var(--mono); font-size: 0.8125rem; }
+
+  .art { display: none; fill: none; stroke: var(--red); stroke-width: 1; }
+  .art * { vector-effect: non-scaling-stroke; }
+  .art .art__spot { fill: var(--red); stroke: none; }
+
+  @media (min-width: 48rem) {
+    .row { grid-template-columns: 1fr 5fr; gap: 0; }
+  }
+  @media (min-width: 60rem) {
+    .list { grid-column: 2 / 7; grid-row: 2; }
+    .row { grid-template-columns: 1fr 4fr; }
+    .chess { grid-row: 3; }
+    .art { display: block; grid-column: 7 / 9; grid-row: 2; align-self: center; padding: calc(var(--sq) * 0.2); }
+  }
+</style>
